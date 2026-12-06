@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ivan Periša — Software Engineer</title>
+<meta name="description" content="Ivan Periša, backend and embedded software engineer (.NET, gRPC, C++). Fast, reliable systems, from the server to the device.">
+<meta name="theme-color" content="#0A0908">
+<link rel="canonical" href="https://ivanperisa.com/">
+<meta property="og:url" content="https://ivanperisa.com/">
+<script>if(location.hostname==="ivanperisa.github.io")location.replace("https://ivanperisa.com"+location.pathname+location.search+location.hash)</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Ivan Periša">
+<script>(function(d){var go=function(){d.documentElement.classList.add('ready')};if(d.fonts&&d.fonts.ready){d.fonts.ready.then(go)}setTimeout(go,1400)})(document)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0908; --panel:#11100E; --panel-2:#0E0D0B;
+  --text:#EDE8E2; --muted:#A39C94; --faint:#8C857D;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --ink:#FF6B1A; --ink-hi:#FF8A47;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --wrap:1200px; --gut:clamp(20px,4vw,32px);
+  --sec:clamp(72px,10vw,128px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:300 16px/1.6 'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--ink);text-decoration:none;transition:color .2s}
+a:hover{color:var(--ink-hi)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+::selection{background:var(--ink);color:#0A0908}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:var(--gut)}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--ink);letter-spacing:-.01em}
+section,footer{scroll-margin-top:72px}
+
+/* nav */
+header{position:fixed;inset:0 0 auto;z-index:20;transition:background .4s var(--ease),border-color .4s var(--ease),backdrop-filter .4s}
+header.scrolled{background:rgba(10,9,8,.72);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px;transition:height .4s var(--ease)}
+header.scrolled nav{height:58px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);font-weight:500}
+.brand:hover{color:var(--text)}
+.mark{width:32px;height:32px;border:1px solid var(--ink);display:grid;place-items:center;font:500 12px 'Geist Mono',monospace;color:var(--ink)}
+.links{display:flex;gap:clamp(14px,3vw,32px);font-size:14px}
+.links a{color:var(--muted);position:relative;padding:6px 0}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.links a:hover,.links a.active{color:var(--text)}
+.links a.active::after{transform:scaleX(1)}
+
+.menu-btn{display:none;position:relative;width:44px;height:44px;margin-right:-10px;padding:0;background:none;border:0;color:var(--text);cursor:pointer}
+.menu-btn i{position:absolute;left:11px;right:11px;height:1.5px;background:currentColor;transition:transform .5s var(--ease),top .5s var(--ease)}
+.menu-btn i:first-child{top:18px}.menu-btn i:last-child{top:25px}
+.menu-open .menu-btn i:first-child{top:21.5px;transform:rotate(45deg)}
+.menu-open .menu-btn i:last-child{top:21.5px;transform:rotate(-45deg)}
+.menu-open,.menu-open body{overflow:hidden}
+.menu-open header{background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+#mnav{position:fixed;inset:0;z-index:19;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:96px var(--gut) max(32px,env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s}
+.menu-open #mnav{opacity:1;visibility:visible;transition:opacity .35s var(--ease)}
+#mnav ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#mnav li{border-bottom:1px solid var(--line);overflow:hidden}
+#mnav li a{display:flex;align-items:baseline;gap:18px;padding:16px 0;font-size:clamp(34px,10vw,44px);letter-spacing:-.035em;line-height:1.1;color:var(--text);transform:translate3d(0,105%,0);transition:transform .6s var(--ease)}
+.menu-open #mnav li a{transform:none;transition-delay:calc(.06s + var(--i)*.05s)}
+#mnav li a span{font:400 13px 'Geist Mono',monospace;color:var(--ink);letter-spacing:0}
+#mnav li a.active{color:var(--ink)}
+.mfoot{display:flex;flex-direction:column;gap:10px;font-size:15px;opacity:0;transition:opacity .4s}
+.menu-open .mfoot{opacity:1;transition-delay:.3s}
+.mfoot a{color:var(--muted)}
+
+.share-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;margin-left:clamp(8px,2vw,24px);border:1px solid var(--line-2);background:none;color:var(--text);font:400 14px 'Geist',sans-serif;cursor:pointer;transition:border-color .3s,color .3s}
+.share-btn:hover{border-color:var(--ink);color:var(--ink)}
+.share-btn svg{width:15px;height:15px}
+.nav-r{display:flex;align-items:center}
+dialog.share{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--text);overflow:hidden;opacity:0;transition:opacity .5s var(--ease),overlay .5s allow-discrete,display .5s allow-discrete}
+dialog.share[open]{opacity:1}
+@starting-style{dialog.share[open]{opacity:0}}
+dialog.share::backdrop{background:var(--bg)}
+#shareScene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sh-stage{position:relative;height:100%;display:flex;flex-direction:column;outline:0;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.sh-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:max(16px,env(safe-area-inset-top));height:calc(68px + env(safe-area-inset-top))}
+.sh-top h2{font-size:clamp(20px,2vw,24px);letter-spacing:-.02em;font-weight:500}
+.sh-close{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;background:none;border:0;color:var(--text);cursor:pointer;transition:color .3s,transform .5s var(--ease)}
+.sh-close:hover{color:var(--ink);transform:rotate(90deg)}
+.sh-mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 20px 6vh}
+.sh-qr{width:min(70vw,44dvh,380px);aspect-ratio:1;border-radius:7%;box-shadow:0 0 0 1px rgba(255,107,26,.5),0 30px 80px rgba(0,0,0,.6),0 0 140px rgba(255,107,26,.28);transform:translateY(24px) scale(.94);opacity:0;transition:transform .9s var(--ease) .1s,opacity .7s var(--ease) .1s}
+.sh-qr svg{display:block;width:100%;height:100%}
+.sh-url{margin:0;font:400 clamp(16px,1.6vw,19px) 'Geist Mono',monospace;color:var(--ink);text-shadow:0 2px 12px #0A0908}
+.sh-cap{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 18px 12px;background:rgba(10,9,8,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
+.sh-hint{margin:0;font-size:13px;color:var(--muted);text-shadow:0 2px 12px #0A0908;text-align:center}
+.sh-url,.sh-hint,.sh-bot{opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease) .35s,transform .6s var(--ease) .35s}
+dialog.share[open] .sh-qr,dialog.share[open] .sh-url,dialog.share[open] .sh-hint,dialog.share[open] .sh-bot{opacity:1;transform:none}
+@starting-style{dialog.share[open] .sh-qr{opacity:0;transform:translateY(24px) scale(.94)}dialog.share[open] .sh-url,dialog.share[open] .sh-hint,dialog.share[open] .sh-bot{opacity:0;transform:translateY(12px)}}
+.sh-bot{width:100%;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding-top:18px}
+.sh-bot .btn{justify-content:center;min-width:170px;cursor:pointer;font-family:inherit;background:rgba(10,9,8,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sh-bot .btn.primary{background:var(--ink)}
+.sh-bot .btn svg{width:16px;height:16px}
+.sh-bot .btn:hover svg{transform:none}
+.copied{color:var(--ink)}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--line);overflow:hidden}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+.dots.lit{background-image:radial-gradient(rgba(255,107,26,.55) 1px,transparent 1px);-webkit-mask-image:radial-gradient(260px circle at var(--mx,50%) var(--my,40%),#000,transparent 70%);mask-image:radial-gradient(260px circle at var(--mx,50%) var(--my,40%),#000,transparent 70%);opacity:0;transition:opacity .6s}
+.hero:hover .dots.lit{opacity:1}
+.hero>.wrap{width:100%}
+.hero-inner{position:relative;padding-top:clamp(110px,14vh,140px);padding-bottom:clamp(48px,8vw,88px);display:flex;flex-direction:column;gap:clamp(24px,3.5vw,36px)}
+.status{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--ink);position:relative}
+.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ink);animation:ping 2.4s var(--ease) infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(3.2);opacity:0}}
+h1{margin:0;font-size:clamp(44px,7.6vw,108px);line-height:.98;font-weight:400;letter-spacing:-.045em;max-width:12ch}
+h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .14em .16em 0;margin:0 -.14em -.16em 0}
+h1 .w>span{display:inline-block;transform:translate3d(0,110%,0);animation:up 1s var(--ease) both;animation-delay:calc(.1s + var(--i)*.06s)}
+@keyframes up{to{transform:translate3d(0,0,0)}}
+.lede{margin:0;max-width:58ch;font-size:clamp(17px,1.5vw,19px);line-height:1.6;color:var(--muted)}
+.rise{opacity:0;transform:translate3d(0,14px,0);animation:rise .9s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:translate3d(0,0,0)}}
+html:not(.ready) .rise,html:not(.ready) h1 .w>span{animation-play-state:paused}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;font-size:15px;border:1px solid var(--line-2);color:var(--text);transition:border-color .3s,background .3s,color .3s,transform .3s var(--ease)}
+.btn:hover{border-color:var(--text);color:var(--text);transform:translateY(-1px)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#0A0908;font-weight:500}
+.btn.primary:hover{background:var(--ink-hi);border-color:var(--ink-hi);color:#0A0908}
+.btn svg{width:16px;height:16px;transition:transform .3s var(--ease)}
+.btn:hover svg{transform:translateY(2px)}
+.stats{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.stat{padding:28px 20px 36px 0;display:flex;flex-direction:column;gap:6px}
+.stat+.stat{padding-left:24px;border-left:1px solid var(--line)}
+.stat b{font-weight:400;font-size:clamp(34px,3.6vw,46px);letter-spacing:-.03em;line-height:1.1}
+.stat b i{font-style:normal;color:var(--ink)}
+.stat span{font-size:14px;color:var(--faint);line-height:1.45}
+
+/* sections */
+.sec{padding-block:var(--sec)}
+.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:12px clamp(16px,2.4vw,32px);margin-bottom:clamp(32px,5vw,56px);padding-bottom:clamp(20px,2.5vw,28px);border-bottom:1px solid var(--line)}
+.num{font:300 clamp(76px,11vw,150px)/.76 'Geist',sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px rgba(255,107,26,.6);background:linear-gradient(var(--ink),var(--ink)) left bottom/100% 0 no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-size 1.4s var(--ease) .15s;user-select:none}
+.in .num{background-size:100% 100%}
+.sec-head h2{padding-bottom:.06em}
+.sec-head .meta{padding-bottom:.5em;text-align:right}
+.prog{position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(var(--p,0))}
+h2{margin:0;font-size:clamp(34px,4.4vw,56px);font-weight:400;letter-spacing:-.035em;line-height:1.05}
+.meta{font-size:14px;color:var(--faint)}
+h3{margin:0;font-weight:400;letter-spacing:-.02em}
+.p{margin:0;color:var(--muted);line-height:1.65}
+
+.spot{position:relative;isolation:isolate;border:1px solid var(--line-2);transition:border-color .4s var(--ease)}
+.spot::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,107,26,.09),transparent 60%)}
+.spot:hover{border-color:rgba(255,107,26,.45)}
+.spot:hover::before{opacity:1}
+
+.flag{background:var(--panel);padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,4vw,48px)}
+.flag-copy{display:flex;flex-direction:column;gap:18px}
+.flag h3{font-size:clamp(26px,2.6vw,34px);line-height:1.15}
+.pill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text);border:1px solid rgba(255,107,26,.4);padding:5px 12px}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.tags span{font:400 12px 'Geist Mono',monospace;color:#CFC8C0;border:1px solid var(--line-2);padding:6px 10px}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.cell{background:var(--panel);padding:24px;display:flex;flex-direction:column;gap:8px}
+.cell strong{font-weight:500}
+.cell p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.cell.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px}
+.q{font:italic 400 30px/1 'Instrument Serif',serif;color:var(--ink)}
+
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.mini{padding:32px;display:flex;flex-direction:column;gap:12px}
+.mini small{font-size:13px;color:var(--faint)}
+.mini h3{font-size:22px}
+.mini p{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
+.mini a{margin-top:auto;font:400 13px 'Geist Mono',monospace}
+
+.band{background:var(--panel-2);border-block:1px solid var(--line)}
+.loom{color:var(--text);background:var(--panel)}
+.loom:hover{color:var(--text)}
+.repo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:400 13px 'Geist Mono',monospace;color:var(--faint)}
+.loom h3{font-size:clamp(40px,5vw,64px);letter-spacing:-.04em;line-height:1}
+.gh{margin-top:auto;font:400 13px 'Geist Mono',monospace;color:var(--ink)}
+
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(48px,6vw,80px)}
+.rows{}
+.edu h3{font-size:clamp(22px,2vw,26px);margin-bottom:28px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.row span:first-child{font-size:14px;color:var(--faint)}
+.tl{list-style:none;margin:0;padding:0 0 0 24px;border-left:1px solid var(--line-2);display:flex;flex-direction:column;gap:28px}
+.tl li{position:relative;display:flex;flex-direction:column;gap:3px}
+.tl li::before{content:"";position:absolute;left:-28.5px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--bg);border:1px solid var(--ink)}
+.tl li.now::before{background:var(--ink)}
+.tl time{font:400 13px 'Geist Mono',monospace;color:var(--ink)}
+.tl strong{font-weight:500}
+.tl span{font-size:14px;color:var(--muted)}
+
+.contact{position:relative;border-top:1px solid var(--line)}
+.contact h2{font-size:clamp(42px,7vw,96px);letter-spacing:-.045em;max-width:14ch}
+.mail{display:inline-block;margin-top:clamp(28px,4vw,44px);font-size:clamp(20px,2.6vw,32px);color:var(--text);padding-bottom:6px;background:linear-gradient(var(--ink),var(--ink)) left bottom/100% 1px no-repeat;transition:background-size .5s var(--ease),color .3s}
+.mail:hover{color:var(--ink);background-size:0 1px;background-position:right bottom}
+
+/* footer */
+footer{position:relative;border-top:1px solid var(--line)}
+.f-top{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px;padding-top:clamp(56px,7vw,80px)}
+.f-about{display:flex;flex-direction:column;gap:16px;max-width:36ch}
+.f-about p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.f-col{display:flex;flex-direction:column;gap:12px;font-size:14px}
+.f-col h4{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--text)}
+.f-col a{color:var(--muted);align-self:flex-start}
+.f-col a:hover{color:var(--ink)}
+.f-col span{color:var(--muted)}
+.f-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:clamp(40px,5vw,56px);padding-block:20px;border-top:1px solid var(--line);font:400 12px 'Geist Mono',monospace;color:var(--faint)}
+.f-bar a{color:var(--faint)}.f-bar a:hover{color:var(--ink)}
+.scene{position:relative;height:clamp(260px,34vw,480px);margin-top:-1px}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%);mask-image:linear-gradient(to bottom,transparent,#000 18%)}
+
+
+/* hero grid + system diagram */
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center;padding-top:clamp(110px,14vh,140px);padding-bottom:clamp(48px,7vw,80px)}
+.hero-copy{display:flex;flex-direction:column;gap:clamp(22px,3vw,32px)}
+.hero-copy h1{font-size:clamp(42px,5.4vw,80px);max-width:none}
+.sys-wrap{margin:0;display:flex;flex-direction:column;gap:12px}
+.sys{width:100%;height:auto;display:block;overflow:visible}
+.sys .links path{fill:none;stroke:rgba(255,107,26,.38);stroke-width:1.2;transition:stroke .4s,stroke-dasharray .4s,opacity .4s}
+.sys .links path.down{stroke:rgba(237,232,226,.25);stroke-dasharray:3 6}
+.sys rect{fill:#11100E;stroke:rgba(255,255,255,.16);stroke-width:1;transition:stroke .4s}
+.sys #obu.busy rect{stroke:var(--ink)}
+.sys text{font:400 14px 'Geist',sans-serif;fill:var(--text)}
+.sys text.sub{font:400 11px 'Geist Mono',monospace;fill:var(--faint)}
+.sys text.tag{font:400 11px 'Geist Mono',monospace;fill:var(--ink)}
+.sys text.dim{fill:var(--faint)}
+.sys circle{fill:var(--ink);filter:drop-shadow(0 0 4px rgba(255,107,26,.9))}
+.sys-cap{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);min-height:20px}
+.sys-dot{width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 8px var(--ink);transition:background .3s,box-shadow .3s}
+.sys-dot.off{background:#6d665f;box-shadow:none}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+
+/* work areas */
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.area{background:var(--panel);padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:14px}
+.area small{font-size:13px;color:var(--ink)}
+.area h3{font-size:clamp(22px,2.2vw,28px);line-height:1.2}
+.area dl{margin:4px 0 0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.area dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.area dt{font:400 12px 'Geist Mono',monospace;color:var(--faint);padding-top:3px}
+.area dd{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.area .tags{margin-top:6px}
+.also{margin:28px 0 0;max-width:70ch;font-size:15px;line-height:1.6;color:var(--muted)}
+.also strong{font-weight:500;color:var(--text)}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .sys-wrap{max-width:520px}
+  .areas{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .hero-grid{padding-top:100px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .stat{padding:20px 8px 22px 0}.stat+.stat{padding-left:12px}
+  .stat b{font-size:28px}.stat span{font-size:12.5px}
+  .area dl div{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+
+@media (max-width:900px){
+  .flag,.split{grid-template-columns:minmax(0,1fr)}
+  .trio{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .f-top{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .f-about{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .links{display:none}
+  .menu-btn{display:block}
+  .ctas{gap:8px}.btn{padding:13px 16px}
+  .share-btn span{display:none}.share-btn{width:40px;padding:0;justify-content:center;margin-left:0;border:0}
+  .sh-bot{display:grid;grid-template-columns:1fr 1fr;padding-inline:var(--gut)}.sh-bot .btn{min-width:0}.sh-bot .btn.primary{grid-column:1/-1}
+  .hero{min-height:auto}
+  .hero-inner{padding-top:100px}
+  .sec-head{grid-template-columns:auto minmax(0,1fr)}
+  .sec-head .meta{grid-column:1/-1;text-align:left;padding-bottom:0}
+  .cells{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .stat{padding:22px 12px 26px 0}.stat+.stat{padding-left:16px}
+  .mini{padding:24px}
+  .f-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .num{background-size:100% 100%}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .pulse::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#top"><span class="mark">IP</span>Ivan Periša</a>
+    <div class="links">
+      <a href="#work"><span class="mono" style="color:var(--ink);font-size:12px">01</span> Work</a>
+      <a href="#loom"><span class="mono" style="color:var(--ink);font-size:12px">02</span> Loom</a>
+      <a href="#stack"><span class="mono" style="color:var(--ink);font-size:12px">03</span> Stack</a>
+      <a class="keep" href="#contact"><span class="mono" style="color:var(--ink);font-size:12px">04</span> Contact</a>
+    </div>
+    <div class="nav-r"><button class="share-btn" type="button" data-share aria-label="Share this site" data-goatcounter-click="share-open-header"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 13V3M6 6.5 10 2.5l4 4"/><path d="M5 9.5H4v8h12v-8h-1"/></svg><span>Share</span></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button></div>
+  </nav>
+  <span class="prog" id="prog" aria-hidden="true"></span>
+</header>
+<div id="mnav" aria-label="Sections">
+  <ol>
+    <li><a href="#work" style="--i:0"><span>01</span>Work</a></li>
+    <li><a href="#loom" style="--i:1"><span>02</span>Loom</a></li>
+    <li><a href="#stack" style="--i:2"><span>03</span>Stack</a></li>
+    <li><a href="#contact" style="--i:3"><span>04</span>Contact</a></li>
+  </ol>
+  <div class="mfoot">
+    <a href="mailto:perisaivan2004@gmail.com" data-goatcounter-click="email-menu">perisaivan2004@gmail.com</a>
+    <a href="https://github.com/ivanperisa" data-goatcounter-click="link-github">GitHub</a>
+    <a href="https://linkedin.com/in/ivanperisa4" data-goatcounter-click="link-linkedin">LinkedIn</a>
+    <a href="#" data-share data-goatcounter-click="share-open-link">Share this site</a>
+  </div>
+</div>
+
+
+<main>
+<section class="hero" id="top">
+  <div class="dots" aria-hidden="true"></div>
+  <div class="dots lit" aria-hidden="true"></div>
+  <div class="wrap hero-grid" id="heroInner">
+    <div class="hero-copy">
+      <p class="status rise" style="--d:.05s;margin:0"><span class="pulse" aria-hidden="true"></span>Backend and embedded engineer, Zagreb and Vienna</p>
+      <h1 aria-label="Fast, reliable systems, from the server to the device."><span class="w" aria-hidden="true"><span style="--i:0">Fast,</span></span> <span class="w" aria-hidden="true"><span style="--i:1">reliable</span></span> <span class="w" aria-hidden="true"><span style="--i:2">systems,</span></span> <span class="w" aria-hidden="true"><span style="--i:3">from</span></span> <span class="w" aria-hidden="true"><span style="--i:4">the</span></span> <span class="w" aria-hidden="true"><span class="serif" style="--i:5">server</span></span> <span class="w" aria-hidden="true"><span class="serif" style="--i:6">to</span></span> <span class="w" aria-hidden="true"><span class="serif" style="--i:7">the</span></span> <span class="w" aria-hidden="true"><span class="serif" style="--i:8">device.</span></span></h1>
+      <p class="lede rise" style="--d:.75s">I build .NET microservices, gRPC APIs and embedded C++ that stay fast under load and keep working when the network doesn’t. Right now that’s a city-wide eTicketing platform in production. MSc Computer Science at FER, on Erasmus+ at TU Wien.</p>
+      <div class="ctas rise" style="--d:.9s">
+        <a class="btn primary" href="#work">See my work <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></a>
+        <a class="btn" href="https://github.com/ivanperisa" data-goatcounter-click="hero-github">GitHub</a>
+        <a class="btn" href="https://linkedin.com/in/ivanperisa4" data-goatcounter-click="hero-linkedin">LinkedIn</a>
+      </div>
+    </div>
+    <figure class="sys-wrap rise" style="--d:.5s">
+      <svg class="sys" id="sys" viewBox="0 0 480 486" role="img" aria-label="Animated system diagram: validators send taps to an on-board unit, which syncs over gRPC to backend services and the database. When the network drops, taps queue on the vehicle and sync once it returns.">
+        <g class="links">
+          <path id="l0" d="M90 68C90 102 240 98 240 130"/>
+          <path id="l1" d="M240 68V130"/>
+          <path id="l2" d="M390 68C390 102 240 98 240 130"/>
+          <path id="lnet" class="net" d="M240 190V290"/>
+          <path id="lapi" d="M240 346C240 382 130 376 130 410"/>
+          <path id="ldb" d="M220 438H260"/>
+        </g>
+        <g class="nodes">
+          <g><rect x="20" y="20" width="140" height="48"/><text x="36" y="41">Validator</text><text class="sub" x="36" y="58">NFC · QR</text></g>
+          <g><rect x="170" y="20" width="140" height="48"/><text x="186" y="41">Validator</text><text class="sub" x="186" y="58">NFC · QR</text></g>
+          <g><rect x="320" y="20" width="140" height="48"/><text x="336" y="41">Validator</text><text class="sub" x="336" y="58">NFC · QR</text></g>
+          <g id="obu"><rect x="140" y="130" width="200" height="60"/><text x="158" y="155">On-board unit</text><text class="sub" x="158" y="175" id="qtext">offline queue · 0</text></g>
+          <text class="tag" x="254" y="236" id="netLabel">LTE · gRPC</text>
+          <text class="tag dim" x="254" y="252" id="netState">online</text>
+          <g><rect x="140" y="290" width="200" height="56"/><text x="158" y="314">gRPC API</text><text class="sub" x="158" y="333">validate · purchase</text></g>
+          <g><rect x="40" y="410" width="180" height="56"/><text x="58" y="434">Services</text><text class="sub" x="58" y="453">.NET · RabbitMQ</text></g>
+          <g><rect x="260" y="410" width="180" height="56"/><text x="278" y="434">Database</text><text class="sub" x="278" y="453">SQL · cache</text></g>
+        </g>
+        <g id="pk"></g>
+      </svg>
+      <figcaption class="sys-cap"><span class="sys-dot" id="sysDot"></span><span id="sysCap">Online: taps flow straight to the backend</span></figcaption>
+    </figure>
+  </div>
+  <div class="wrap rise" style="--d:1.1s">
+    <div class="stats">
+      <div class="stat"><b>10<i>×</i></b><span>Faster analytics queries, 30 s down to 3 s</span></div>
+      <div class="stat"><b>~10<i>s</i></b><span>Reports over tens of thousands of rows, from crashing to done</span></div>
+      <div class="stat"><b>1<i>+</i></b><span>Year full-time, shipping to production</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="num" aria-hidden="true">01</span>
+      <h2>Work</h2>
+      <span class="meta">Abysalto, since September 2025</span>
+    </div>
+    <div class="areas">
+      <article class="area spot">
+        <small>Distributed backend</small>
+        <h3>Time-critical services over gRPC</h3>
+        <dl>
+          <div><dt>Problem</dt><dd>Ticket validation and purchases can’t wait on slow round trips.</dd></div>
+          <div><dt>Approach</dt><dd>gRPC on the hot path between devices, the on-board unit and C#/.NET microservices, with RabbitMQ and Redis around it.</dd></div>
+          <div><dt>Result</dt><dd>A large share of the platform’s microservices, running in production.</dd></div>
+        </dl>
+        <div class="tags"><span>C# .NET</span><span>gRPC</span><span>RabbitMQ</span><span>Redis</span></div>
+      </article>
+      <article class="area spot">
+        <small>Offline-first</small>
+        <h3>Devices that keep working without a network</h3>
+        <dl>
+          <div><dt>Problem</dt><dd>Vehicles lose connectivity, but passengers still need to tap in.</dd></div>
+          <div><dt>Approach</dt><dd>Sync from validator to on-board unit to backend, with local queues that reconcile once the link returns.</dd></div>
+          <div><dt>Result</dt><dd>Validation keeps working through outages and data catches up on its own.</dd></div>
+        </dl>
+        <div class="tags"><span>Sync</span><span>Queues</span><span>Embedded Linux</span></div>
+      </article>
+      <article class="area spot">
+        <small>Performance</small>
+        <h3>Making slow things fast</h3>
+        <dl>
+          <div><dt>Problem</dt><dd>An analytics dashboard over millions of rows took 30 s per query, and PDF reports were crashing production nodes.</dd></div>
+          <div><dt>Approach</dt><dd>Profiled the query path and the report pipeline end to end and reworked the bottlenecks.</dd></div>
+          <div><dt>Result</dt><dd>Queries in 3 s, and tens of thousands of rows rendered in about ten seconds.</dd></div>
+        </dl>
+        <div class="tags"><span>SQL Server</span><span>Profiling</span><span>Reporting</span></div>
+      </article>
+      <article class="area spot">
+        <small>Embedded and fleet</small>
+        <h3>C++ on the device, CI/CD to the fleet</h3>
+        <dl>
+          <div><dt>Problem</dt><dd>Hardware SDKs and hundreds of devices that all need to stay up to date.</dd></div>
+          <div><dt>Approach</dt><dd>NFC, barcode/QR, display and audio SDKs in modern C++, plus device metrics, log sync and remote configuration.</dd></div>
+          <div><dt>Result</dt><dd>Staged rollouts through CI/CD instead of touching devices by hand.</dd></div>
+        </dl>
+        <div class="tags"><span>Modern C++</span><span>Embedded Linux</span><span>Azure DevOps</span></div>
+      </article>
+    </div>
+    <p class="also"><strong>Also:</strong> took over a real-time GTFS vehicle-tracking platform, fixing performance and production issues and migrating it from Jenkins to Azure DevOps.</p>
+  </div>
+</section>
+
+<section class="sec band" id="loom">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="num" aria-hidden="true">02</span>
+      <h2>Loom</h2>
+      <span class="meta">Bachelor’s thesis, FER</span>
+    </div>
+    <a class="flag spot loom" href="https://github.com/ivanperisa/loom" data-goatcounter-click="loom-repo">
+      <div class="flag-copy">
+        <div class="repo"><span>ivanperisa/loom</span><span class="pill" style="font-family:'Geist',sans-serif">In use at FER</span></div>
+        <h3>Erasmus, without the paperwork</h3>
+        <p class="p">An exchange management platform for learning agreements, course mapping and credit recognition. FER students and professors use it, and I used it for my own TU Wien learning agreement.</p>
+        <div class="tags"><span>.NET 10</span><span>PostgreSQL</span><span>OpenID Connect</span><span>Vue 3</span><span>TypeScript</span><span>GitHub Actions</span></div>
+        <span class="gh">View on GitHub ↗</span>
+      </div>
+      <div class="cells">
+        <div class="cell"><strong>Learning agreements</strong><p>Students put together their learning agreement in one place instead of passing documents back and forth.</p></div>
+        <div class="cell"><strong>Course mapping</strong><p>Courses at the host university are matched to their FER equivalents.</p></div>
+        <div class="cell"><strong>Credit recognition</strong><p>ECTS earned abroad are tracked through to recognition back home.</p></div>
+        <div class="cell"><strong>Students and professors</strong><p>Both sides of the agreement work in the same app, with OpenID Connect sign-in.</p></div>
+        <div class="cell wide"><span class="q" aria-hidden="true">“</span><p style="font-size:15px;color:#CFC8C0">Built for FER students going abroad, and used for my own TU Wien learning agreement.</p></div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <div class="wrap">
+  <div class="sec-head">
+    <span class="num" aria-hidden="true">03</span>
+    <h2>Stack</h2>
+    <span class="meta">Tools I use every day, and where I learned them</span>
+  </div>
+  <div class="split">
+    <div>
+      <div class="rows">
+        <div class="row"><span>Languages</span><span>C#, C++, Java, TypeScript, SQL</span></div>
+        <div class="row"><span>Backend</span><span>ASP.NET Core, gRPC, REST, EF Core, microservices</span></div>
+        <div class="row"><span>Frontend</span><span>React, Vue.js, Tailwind CSS</span></div>
+        <div class="row"><span>Data and messaging</span><span>PostgreSQL, SQL Server, Redis, RabbitMQ</span></div>
+        <div class="row"><span>DevOps</span><span>Docker, Azure DevOps, Jenkins, GitHub Actions, ELK, embedded Linux</span></div>
+      </div>
+    </div>
+    <div class="edu">
+      <h3>Education</h3>
+      <ol class="tl">
+        <li class="now"><time>2026 – 2028</time><strong>MSc Computer Science</strong><span>FER, University of Zagreb</span></li>
+        <li class="now"><time>Oct 2026 – Feb 2027</time><strong>Erasmus+, MSc Software Engineering</strong><span>TU Wien, Vienna</span></li>
+        <li><time>2023 – 2026</time><strong>BSc Computer Science</strong><span>FER, STEM Scholarship 2023/24</span></li>
+      </ol>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section class="sec contact" id="contact">
+  <div class="wrap">
+    <div class="sec-head" style="grid-template-columns:auto minmax(0,1fr);border:0;padding:0;margin-bottom:clamp(24px,3vw,36px)">
+      <span class="num" aria-hidden="true">04</span>
+      <span class="meta" style="text-align:left;grid-column:auto">Open to backend and systems roles, and interesting side projects</span>
+    </div>
+    <h2>Let’s build something <span class="serif">reliable.</span></h2>
+    <a class="mail" href="mailto:perisaivan2004@gmail.com" data-goatcounter-click="email-contact">perisaivan2004@gmail.com</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div class="f-about">
+        <a class="brand" href="#top"><span class="mark">IP</span>Ivan Periša</a>
+        <p>Backend and embedded software engineer. Fast, reliable systems, from the server to the device. Based in Zagreb, on exchange at TU Wien.</p>
+      </div>
+      <div class="f-col">
+        <h4>Site</h4>
+        <a href="#work">Work</a><a href="#loom">Loom</a><a href="#stack">Stack</a><a href="#contact">Contact</a>
+      </div>
+      <div class="f-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/ivanperisa" data-goatcounter-click="link-github">GitHub</a><a href="https://linkedin.com/in/ivanperisa4" data-goatcounter-click="link-linkedin">LinkedIn</a><a href="https://github.com/ivanperisa/loom" data-goatcounter-click="link-loom">Loom repo</a>
+      </div>
+      <div class="f-col">
+        <h4>Based in</h4>
+        <span>Zagreb, Croatia</span><span>Vienna, Austria</span>
+      </div>
+    </div>
+    <div class="f-bar">
+      <span>© 2026 Ivan Periša</span>
+      <span>Zagreb <span id="clock">--:--</span></span>
+      <span style="display:flex;gap:24px"><a href="#" data-share data-goatcounter-click="share-open-link">Share this site</a><a href="#top">Back to top ↑</a></span>
+    </div>
+  </div>
+  <figure class="scene" style="margin:0">
+    <canvas id="scene" role="img" aria-label="Animated line drawing of a landscape where glowing network nodes pass packets of data between each other."></canvas>
+  </figure>
+</footer>
+
+<dialog class="share" id="share" aria-labelledby="shTitle">
+  <canvas id="shareScene" aria-hidden="true"></canvas>
+  <div class="sh-stage" tabindex="-1" autofocus>
+    <div class="sh-top wrap">
+      <h2 id="shTitle">Share this site</h2>
+      <button class="sh-close" type="button" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
+    </div>
+    <div class="sh-mid">
+      <div class="sh-qr"><svg role="img" aria-label="QR code that opens ivanperisa.com" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 820"><rect width="820" height="820" rx="40" fill="#FF6B1A"/><g fill="#0A0908"><circle cx="270.0" cy="90.0" r="8.8"/><circle cx="310.0" cy="90.0" r="8.8"/><circle cx="330.0" cy="90.0" r="8.8"/><circle cx="390.0" cy="90.0" r="8.8"/><circle cx="450.0" cy="90.0" r="8.8"/><circle cx="470.0" cy="90.0" r="8.8"/><circle cx="490.0" cy="90.0" r="8.8"/><circle cx="510.0" cy="90.0" r="8.8"/><circle cx="530.0" cy="90.0" r="8.8"/><circle cx="570.0" cy="90.0" r="8.8"/><circle cx="250.0" cy="110.0" r="8.8"/><circle cx="290.0" cy="110.0" r="8.8"/><circle cx="330.0" cy="110.0" r="8.8"/><circle cx="350.0" cy="110.0" r="8.8"/><circle cx="430.0" cy="110.0" r="8.8"/><circle cx="450.0" cy="110.0" r="8.8"/><circle cx="510.0" cy="110.0" r="8.8"/><circle cx="250.0" cy="130.0" r="8.8"/><circle cx="270.0" cy="130.0" r="8.8"/><circle cx="310.0" cy="130.0" r="8.8"/><circle cx="370.0" cy="130.0" r="8.8"/><circle cx="390.0" cy="130.0" r="8.8"/><circle cx="410.0" cy="130.0" r="8.8"/><circle cx="430.0" cy="130.0" r="8.8"/><circle cx="470.0" cy="130.0" r="8.8"/><circle cx="510.0" cy="130.0" r="8.8"/><circle cx="530.0" cy="130.0" r="8.8"/><circle cx="570.0" cy="130.0" r="8.8"/><circle cx="250.0" cy="150.0" r="8.8"/><circle cx="270.0" cy="150.0" r="8.8"/><circle cx="290.0" cy="150.0" r="8.8"/><circle cx="330.0" cy="150.0" r="8.8"/><circle cx="370.0" cy="150.0" r="8.8"/><circle cx="490.0" cy="150.0" r="8.8"/><circle cx="510.0" cy="150.0" r="8.8"/><circle cx="530.0" cy="150.0" r="8.8"/><circle cx="550.0" cy="150.0" r="8.8"/><circle cx="250.0" cy="170.0" r="8.8"/><circle cx="290.0" cy="170.0" r="8.8"/><circle cx="330.0" cy="170.0" r="8.8"/><circle cx="370.0" cy="170.0" r="8.8"/><circle cx="410.0" cy="170.0" r="8.8"/><circle cx="450.0" cy="170.0" r="8.8"/><circle cx="470.0" cy="170.0" r="8.8"/><circle cx="530.0" cy="170.0" r="8.8"/><circle cx="550.0" cy="170.0" r="8.8"/><circle cx="250.0" cy="190.0" r="8.8"/><circle cx="310.0" cy="190.0" r="8.8"/><circle cx="330.0" cy="190.0" r="8.8"/><circle cx="410.0" cy="190.0" r="8.8"/><circle cx="430.0" cy="190.0" r="8.8"/><circle cx="450.0" cy="190.0" r="8.8"/><circle cx="470.0" cy="190.0" r="8.8"/><circle cx="490.0" cy="190.0" r="8.8"/><circle cx="510.0" cy="190.0" r="8.8"/><circle cx="530.0" cy="190.0" r="8.8"/><circle cx="550.0" cy="190.0" r="8.8"/><circle cx="250.0" cy="210.0" r="8.8"/><circle cx="290.0" cy="210.0" r="8.8"/><circle cx="330.0" cy="210.0" r="8.8"/><circle cx="370.0" cy="210.0" r="8.8"/><circle cx="410.0" cy="210.0" r="8.8"/><circle cx="450.0" cy="210.0" r="8.8"/><circle cx="490.0" cy="210.0" r="8.8"/><circle cx="530.0" cy="210.0" r="8.8"/><circle cx="570.0" cy="210.0" r="8.8"/><circle cx="270.0" cy="230.0" r="8.8"/><circle cx="310.0" cy="230.0" r="8.8"/><circle cx="330.0" cy="230.0" r="8.8"/><circle cx="410.0" cy="230.0" r="8.8"/><circle cx="430.0" cy="230.0" r="8.8"/><circle cx="450.0" cy="230.0" r="8.8"/><circle cx="530.0" cy="230.0" r="8.8"/><circle cx="550.0" cy="230.0" r="8.8"/><circle cx="570.0" cy="230.0" r="8.8"/><circle cx="130.0" cy="250.0" r="8.8"/><circle cx="190.0" cy="250.0" r="8.8"/><circle cx="210.0" cy="250.0" r="8.8"/><circle cx="230.0" cy="250.0" r="8.8"/><circle cx="250.0" cy="250.0" r="8.8"/><circle cx="270.0" cy="250.0" r="8.8"/><circle cx="310.0" cy="250.0" r="8.8"/><circle cx="370.0" cy="250.0" r="8.8"/><circle cx="390.0" cy="250.0" r="8.8"/><circle cx="430.0" cy="250.0" r="8.8"/><circle cx="450.0" cy="250.0" r="8.8"/><circle cx="470.0" cy="250.0" r="8.8"/><circle cx="590.0" cy="250.0" r="8.8"/><circle cx="630.0" cy="250.0" r="8.8"/><circle cx="650.0" cy="250.0" r="8.8"/><circle cx="670.0" cy="250.0" r="8.8"/><circle cx="690.0" cy="250.0" r="8.8"/><circle cx="710.0" cy="250.0" r="8.8"/><circle cx="110.0" cy="270.0" r="8.8"/><circle cx="170.0" cy="270.0" r="8.8"/><circle cx="190.0" cy="270.0" r="8.8"/><circle cx="330.0" cy="270.0" r="8.8"/><circle cx="370.0" cy="270.0" r="8.8"/><circle cx="410.0" cy="270.0" r="8.8"/><circle cx="450.0" cy="270.0" r="8.8"/><circle cx="530.0" cy="270.0" r="8.8"/><circle cx="550.0" cy="270.0" r="8.8"/><circle cx="590.0" cy="270.0" r="8.8"/><circle cx="610.0" cy="270.0" r="8.8"/><circle cx="630.0" cy="270.0" r="8.8"/><circle cx="710.0" cy="270.0" r="8.8"/><circle cx="730.0" cy="270.0" r="8.8"/><circle cx="90.0" cy="290.0" r="8.8"/><circle cx="130.0" cy="290.0" r="8.8"/><circle cx="210.0" cy="290.0" r="8.8"/><circle cx="270.0" cy="290.0" r="8.8"/><circle cx="290.0" cy="290.0" r="8.8"/><circle cx="390.0" cy="290.0" r="8.8"/><circle cx="410.0" cy="290.0" r="8.8"/><circle cx="470.0" cy="290.0" r="8.8"/><circle cx="510.0" cy="290.0" r="8.8"/><circle cx="530.0" cy="290.0" r="8.8"/><circle cx="550.0" cy="290.0" r="8.8"/><circle cx="630.0" cy="290.0" r="8.8"/><circle cx="650.0" cy="290.0" r="8.8"/><circle cx="690.0" cy="290.0" r="8.8"/><circle cx="730.0" cy="290.0" r="8.8"/><circle cx="90.0" cy="310.0" r="8.8"/><circle cx="110.0" cy="310.0" r="8.8"/><circle cx="170.0" cy="310.0" r="8.8"/><circle cx="190.0" cy="310.0" r="8.8"/><circle cx="250.0" cy="310.0" r="8.8"/><circle cx="290.0" cy="310.0" r="8.8"/><circle cx="310.0" cy="310.0" r="8.8"/><circle cx="330.0" cy="310.0" r="8.8"/><circle cx="350.0" cy="310.0" r="8.8"/><circle cx="390.0" cy="310.0" r="8.8"/><circle cx="430.0" cy="310.0" r="8.8"/><circle cx="450.0" cy="310.0" r="8.8"/><circle cx="490.0" cy="310.0" r="8.8"/><circle cx="530.0" cy="310.0" r="8.8"/><circle cx="550.0" cy="310.0" r="8.8"/><circle cx="570.0" cy="310.0" r="8.8"/><circle cx="610.0" cy="310.0" r="8.8"/><circle cx="630.0" cy="310.0" r="8.8"/><circle cx="710.0" cy="310.0" r="8.8"/><circle cx="90.0" cy="330.0" r="8.8"/><circle cx="150.0" cy="330.0" r="8.8"/><circle cx="170.0" cy="330.0" r="8.8"/><circle cx="210.0" cy="330.0" r="8.8"/><circle cx="230.0" cy="330.0" r="8.8"/><circle cx="290.0" cy="330.0" r="8.8"/><circle cx="310.0" cy="330.0" r="8.8"/><circle cx="510.0" cy="330.0" r="8.8"/><circle cx="530.0" cy="330.0" r="8.8"/><circle cx="610.0" cy="330.0" r="8.8"/><circle cx="670.0" cy="330.0" r="8.8"/><circle cx="710.0" cy="330.0" r="8.8"/><circle cx="90.0" cy="350.0" r="8.8"/><circle cx="110.0" cy="350.0" r="8.8"/><circle cx="150.0" cy="350.0" r="8.8"/><circle cx="190.0" cy="350.0" r="8.8"/><circle cx="270.0" cy="350.0" r="8.8"/><circle cx="290.0" cy="350.0" r="8.8"/><circle cx="510.0" cy="350.0" r="8.8"/><circle cx="530.0" cy="350.0" r="8.8"/><circle cx="550.0" cy="350.0" r="8.8"/><circle cx="570.0" cy="350.0" r="8.8"/><circle cx="590.0" cy="350.0" r="8.8"/><circle cx="610.0" cy="350.0" r="8.8"/><circle cx="630.0" cy="350.0" r="8.8"/><circle cx="670.0" cy="350.0" r="8.8"/><circle cx="730.0" cy="350.0" r="8.8"/><circle cx="110.0" cy="370.0" r="8.8"/><circle cx="150.0" cy="370.0" r="8.8"/><circle cx="170.0" cy="370.0" r="8.8"/><circle cx="190.0" cy="370.0" r="8.8"/><circle cx="210.0" cy="370.0" r="8.8"/><circle cx="230.0" cy="370.0" r="8.8"/><circle cx="270.0" cy="370.0" r="8.8"/><circle cx="290.0" cy="370.0" r="8.8"/><circle cx="310.0" cy="370.0" r="8.8"/><circle cx="550.0" cy="370.0" r="8.8"/><circle cx="650.0" cy="370.0" r="8.8"/><circle cx="670.0" cy="370.0" r="8.8"/><circle cx="730.0" cy="370.0" r="8.8"/><circle cx="150.0" cy="390.0" r="8.8"/><circle cx="190.0" cy="390.0" r="8.8"/><circle cx="230.0" cy="390.0" r="8.8"/><circle cx="250.0" cy="390.0" r="8.8"/><circle cx="270.0" cy="390.0" r="8.8"/><circle cx="290.0" cy="390.0" r="8.8"/><circle cx="310.0" cy="390.0" r="8.8"/><circle cx="530.0" cy="390.0" r="8.8"/><circle cx="570.0" cy="390.0" r="8.8"/><circle cx="590.0" cy="390.0" r="8.8"/><circle cx="610.0" cy="390.0" r="8.8"/><circle cx="730.0" cy="390.0" r="8.8"/><circle cx="90.0" cy="410.0" r="8.8"/><circle cx="110.0" cy="410.0" r="8.8"/><circle cx="150.0" cy="410.0" r="8.8"/><circle cx="190.0" cy="410.0" r="8.8"/><circle cx="210.0" cy="410.0" r="8.8"/><circle cx="230.0" cy="410.0" r="8.8"/><circle cx="250.0" cy="410.0" r="8.8"/><circle cx="530.0" cy="410.0" r="8.8"/><circle cx="550.0" cy="410.0" r="8.8"/><circle cx="610.0" cy="410.0" r="8.8"/><circle cx="630.0" cy="410.0" r="8.8"/><circle cx="110.0" cy="430.0" r="8.8"/><circle cx="170.0" cy="430.0" r="8.8"/><circle cx="190.0" cy="430.0" r="8.8"/><circle cx="270.0" cy="430.0" r="8.8"/><circle cx="290.0" cy="430.0" r="8.8"/><circle cx="310.0" cy="430.0" r="8.8"/><circle cx="510.0" cy="430.0" r="8.8"/><circle cx="550.0" cy="430.0" r="8.8"/><circle cx="610.0" cy="430.0" r="8.8"/><circle cx="630.0" cy="430.0" r="8.8"/><circle cx="690.0" cy="430.0" r="8.8"/><circle cx="730.0" cy="430.0" r="8.8"/><circle cx="90.0" cy="450.0" r="8.8"/><circle cx="130.0" cy="450.0" r="8.8"/><circle cx="170.0" cy="450.0" r="8.8"/><circle cx="210.0" cy="450.0" r="8.8"/><circle cx="270.0" cy="450.0" r="8.8"/><circle cx="510.0" cy="450.0" r="8.8"/><circle cx="530.0" cy="450.0" r="8.8"/><circle cx="550.0" cy="450.0" r="8.8"/><circle cx="590.0" cy="450.0" r="8.8"/><circle cx="610.0" cy="450.0" r="8.8"/><circle cx="670.0" cy="450.0" r="8.8"/><circle cx="690.0" cy="450.0" r="8.8"/><circle cx="730.0" cy="450.0" r="8.8"/><circle cx="110.0" cy="470.0" r="8.8"/><circle cx="130.0" cy="470.0" r="8.8"/><circle cx="150.0" cy="470.0" r="8.8"/><circle cx="250.0" cy="470.0" r="8.8"/><circle cx="270.0" cy="470.0" r="8.8"/><circle cx="290.0" cy="470.0" r="8.8"/><circle cx="310.0" cy="470.0" r="8.8"/><circle cx="530.0" cy="470.0" r="8.8"/><circle cx="550.0" cy="470.0" r="8.8"/><circle cx="610.0" cy="470.0" r="8.8"/><circle cx="670.0" cy="470.0" r="8.8"/><circle cx="710.0" cy="470.0" r="8.8"/><circle cx="90.0" cy="490.0" r="8.8"/><circle cx="130.0" cy="490.0" r="8.8"/><circle cx="150.0" cy="490.0" r="8.8"/><circle cx="210.0" cy="490.0" r="8.8"/><circle cx="230.0" cy="490.0" r="8.8"/><circle cx="270.0" cy="490.0" r="8.8"/><circle cx="550.0" cy="490.0" r="8.8"/><circle cx="570.0" cy="490.0" r="8.8"/><circle cx="590.0" cy="490.0" r="8.8"/><circle cx="610.0" cy="490.0" r="8.8"/><circle cx="630.0" cy="490.0" r="8.8"/><circle cx="730.0" cy="490.0" r="8.8"/><circle cx="110.0" cy="510.0" r="8.8"/><circle cx="170.0" cy="510.0" r="8.8"/><circle cx="290.0" cy="510.0" r="8.8"/><circle cx="330.0" cy="510.0" r="8.8"/><circle cx="350.0" cy="510.0" r="8.8"/><circle cx="370.0" cy="510.0" r="8.8"/><circle cx="390.0" cy="510.0" r="8.8"/><circle cx="410.0" cy="510.0" r="8.8"/><circle cx="430.0" cy="510.0" r="8.8"/><circle cx="470.0" cy="510.0" r="8.8"/><circle cx="490.0" cy="510.0" r="8.8"/><circle cx="530.0" cy="510.0" r="8.8"/><circle cx="630.0" cy="510.0" r="8.8"/><circle cx="670.0" cy="510.0" r="8.8"/><circle cx="730.0" cy="510.0" r="8.8"/><circle cx="90.0" cy="530.0" r="8.8"/><circle cx="110.0" cy="530.0" r="8.8"/><circle cx="150.0" cy="530.0" r="8.8"/><circle cx="210.0" cy="530.0" r="8.8"/><circle cx="270.0" cy="530.0" r="8.8"/><circle cx="290.0" cy="530.0" r="8.8"/><circle cx="310.0" cy="530.0" r="8.8"/><circle cx="330.0" cy="530.0" r="8.8"/><circle cx="350.0" cy="530.0" r="8.8"/><circle cx="370.0" cy="530.0" r="8.8"/><circle cx="450.0" cy="530.0" r="8.8"/><circle cx="470.0" cy="530.0" r="8.8"/><circle cx="530.0" cy="530.0" r="8.8"/><circle cx="550.0" cy="530.0" r="8.8"/><circle cx="570.0" cy="530.0" r="8.8"/><circle cx="590.0" cy="530.0" r="8.8"/><circle cx="610.0" cy="530.0" r="8.8"/><circle cx="650.0" cy="530.0" r="8.8"/><circle cx="670.0" cy="530.0" r="8.8"/><circle cx="730.0" cy="530.0" r="8.8"/><circle cx="230.0" cy="550.0" r="8.8"/><circle cx="290.0" cy="550.0" r="8.8"/><circle cx="430.0" cy="550.0" r="8.8"/><circle cx="490.0" cy="550.0" r="8.8"/><circle cx="670.0" cy="550.0" r="8.8"/><circle cx="710.0" cy="550.0" r="8.8"/><circle cx="730.0" cy="550.0" r="8.8"/><circle cx="90.0" cy="570.0" r="8.8"/><circle cx="110.0" cy="570.0" r="8.8"/><circle cx="130.0" cy="570.0" r="8.8"/><circle cx="170.0" cy="570.0" r="8.8"/><circle cx="210.0" cy="570.0" r="8.8"/><circle cx="310.0" cy="570.0" r="8.8"/><circle cx="390.0" cy="570.0" r="8.8"/><circle cx="410.0" cy="570.0" r="8.8"/><circle cx="550.0" cy="570.0" r="8.8"/><circle cx="570.0" cy="570.0" r="8.8"/><circle cx="590.0" cy="570.0" r="8.8"/><circle cx="610.0" cy="570.0" r="8.8"/><circle cx="630.0" cy="570.0" r="8.8"/><circle cx="650.0" cy="570.0" r="8.8"/><circle cx="670.0" cy="570.0" r="8.8"/><circle cx="710.0" cy="570.0" r="8.8"/><circle cx="730.0" cy="570.0" r="8.8"/><circle cx="250.0" cy="590.0" r="8.8"/><circle cx="310.0" cy="590.0" r="8.8"/><circle cx="350.0" cy="590.0" r="8.8"/><circle cx="370.0" cy="590.0" r="8.8"/><circle cx="410.0" cy="590.0" r="8.8"/><circle cx="430.0" cy="590.0" r="8.8"/><circle cx="470.0" cy="590.0" r="8.8"/><circle cx="490.0" cy="590.0" r="8.8"/><circle cx="510.0" cy="590.0" r="8.8"/><circle cx="570.0" cy="590.0" r="8.8"/><circle cx="650.0" cy="590.0" r="8.8"/><circle cx="670.0" cy="590.0" r="8.8"/><circle cx="690.0" cy="590.0" r="8.8"/><circle cx="730.0" cy="590.0" r="8.8"/><circle cx="250.0" cy="610.0" r="8.8"/><circle cx="270.0" cy="610.0" r="8.8"/><circle cx="310.0" cy="610.0" r="8.8"/><circle cx="350.0" cy="610.0" r="8.8"/><circle cx="370.0" cy="610.0" r="8.8"/><circle cx="430.0" cy="610.0" r="8.8"/><circle cx="470.0" cy="610.0" r="8.8"/><circle cx="490.0" cy="610.0" r="8.8"/><circle cx="570.0" cy="610.0" r="8.8"/><circle cx="610.0" cy="610.0" r="8.8"/><circle cx="650.0" cy="610.0" r="8.8"/><circle cx="670.0" cy="610.0" r="8.8"/><circle cx="730.0" cy="610.0" r="8.8"/><circle cx="250.0" cy="630.0" r="8.8"/><circle cx="270.0" cy="630.0" r="8.8"/><circle cx="290.0" cy="630.0" r="8.8"/><circle cx="310.0" cy="630.0" r="8.8"/><circle cx="330.0" cy="630.0" r="8.8"/><circle cx="350.0" cy="630.0" r="8.8"/><circle cx="390.0" cy="630.0" r="8.8"/><circle cx="470.0" cy="630.0" r="8.8"/><circle cx="490.0" cy="630.0" r="8.8"/><circle cx="510.0" cy="630.0" r="8.8"/><circle cx="570.0" cy="630.0" r="8.8"/><circle cx="650.0" cy="630.0" r="8.8"/><circle cx="670.0" cy="630.0" r="8.8"/><circle cx="710.0" cy="630.0" r="8.8"/><circle cx="730.0" cy="630.0" r="8.8"/><circle cx="270.0" cy="650.0" r="8.8"/><circle cx="370.0" cy="650.0" r="8.8"/><circle cx="410.0" cy="650.0" r="8.8"/><circle cx="450.0" cy="650.0" r="8.8"/><circle cx="490.0" cy="650.0" r="8.8"/><circle cx="510.0" cy="650.0" r="8.8"/><circle cx="550.0" cy="650.0" r="8.8"/><circle cx="570.0" cy="650.0" r="8.8"/><circle cx="590.0" cy="650.0" r="8.8"/><circle cx="610.0" cy="650.0" r="8.8"/><circle cx="630.0" cy="650.0" r="8.8"/><circle cx="650.0" cy="650.0" r="8.8"/><circle cx="670.0" cy="650.0" r="8.8"/><circle cx="310.0" cy="670.0" r="8.8"/><circle cx="350.0" cy="670.0" r="8.8"/><circle cx="430.0" cy="670.0" r="8.8"/><circle cx="470.0" cy="670.0" r="8.8"/><circle cx="510.0" cy="670.0" r="8.8"/><circle cx="550.0" cy="670.0" r="8.8"/><circle cx="590.0" cy="670.0" r="8.8"/><circle cx="630.0" cy="670.0" r="8.8"/><circle cx="650.0" cy="670.0" r="8.8"/><circle cx="670.0" cy="670.0" r="8.8"/><circle cx="690.0" cy="670.0" r="8.8"/><circle cx="710.0" cy="670.0" r="8.8"/><circle cx="250.0" cy="690.0" r="8.8"/><circle cx="310.0" cy="690.0" r="8.8"/><circle cx="470.0" cy="690.0" r="8.8"/><circle cx="490.0" cy="690.0" r="8.8"/><circle cx="510.0" cy="690.0" r="8.8"/><circle cx="530.0" cy="690.0" r="8.8"/><circle cx="650.0" cy="690.0" r="8.8"/><circle cx="690.0" cy="690.0" r="8.8"/><circle cx="710.0" cy="690.0" r="8.8"/><circle cx="730.0" cy="690.0" r="8.8"/><circle cx="270.0" cy="710.0" r="8.8"/><circle cx="290.0" cy="710.0" r="8.8"/><circle cx="310.0" cy="710.0" r="8.8"/><circle cx="330.0" cy="710.0" r="8.8"/><circle cx="390.0" cy="710.0" r="8.8"/><circle cx="410.0" cy="710.0" r="8.8"/><circle cx="430.0" cy="710.0" r="8.8"/><circle cx="450.0" cy="710.0" r="8.8"/><circle cx="470.0" cy="710.0" r="8.8"/><circle cx="570.0" cy="710.0" r="8.8"/><circle cx="670.0" cy="710.0" r="8.8"/><circle cx="290.0" cy="730.0" r="8.8"/><circle cx="330.0" cy="730.0" r="8.8"/><circle cx="370.0" cy="730.0" r="8.8"/><circle cx="470.0" cy="730.0" r="8.8"/><circle cx="490.0" cy="730.0" r="8.8"/><circle cx="510.0" cy="730.0" r="8.8"/><circle cx="530.0" cy="730.0" r="8.8"/><circle cx="570.0" cy="730.0" r="8.8"/><circle cx="590.0" cy="730.0" r="8.8"/><circle cx="610.0" cy="730.0" r="8.8"/><circle cx="650.0" cy="730.0" r="8.8"/><circle cx="730.0" cy="730.0" r="8.8"/></g><rect x="90.0" y="90.0" width="120" height="120" rx="34.0" fill="none" stroke="#0A0908" stroke-width="20"/><rect x="120" y="120" width="60" height="60" rx="18.0" fill="#0A0908"/><rect x="610.0" y="90.0" width="120" height="120" rx="34.0" fill="none" stroke="#0A0908" stroke-width="20"/><rect x="640" y="120" width="60" height="60" rx="18.0" fill="#0A0908"/><rect x="90.0" y="610.0" width="120" height="120" rx="34.0" fill="none" stroke="#0A0908" stroke-width="20"/><rect x="120" y="640" width="60" height="60" rx="18.0" fill="#0A0908"/><rect x="330.0" y="330.0" width="160" height="160" rx="24.0" fill="#0A0908"/><rect x="348.0" y="348.0" width="124.0" height="124.0" rx="10.0" fill="none" stroke="#FF6B1A" stroke-width="4.4"/><text x="410.0" y="430.8" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="500" font-size="57.599999999999994" fill="#FF6B1A">IP</text></svg></div>
+      <div class="sh-cap"><p class="sh-url">ivanperisa.com</p>
+      <p class="sh-hint">Point a phone camera at the code to open the site</p></div>
+    </div>
+    <div class="sh-bot wrap">
+      <button class="btn primary" type="button" id="shNative" hidden data-goatcounter-click="share-native"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 13V3M6 6.5 10 2.5l4 4"/><path d="M5 9.5H4v8h12v-8h-1"/></svg>Share link</button>
+      <button class="btn" type="button" id="shCopy" data-goatcounter-click="share-copy">Copy link</button>
+      <a class="btn" href="assets/ivanperisa-qr-card.png" download="ivanperisa-qr-card.png" data-goatcounter-click="share-save-qr">Save QR image</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(()=>{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* header state + scrollspy */
+const hdr=document.getElementById('hdr');
+const links=[...document.querySelectorAll('.links a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const hero=document.getElementById('heroInner');
+let ticking=false;const prog=document.getElementById('prog');const fine=matchMedia('(pointer:fine) and (min-width:900px)').matches;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.25});
+document.querySelectorAll('.sec').forEach(s=>io.observe(s));
+function onScroll(){
+  const y=scrollY;
+  hdr.classList.toggle('scrolled',y>24);
+  if(!reduce&&fine&&y<innerHeight){hero.style.transform=`translate3d(0,${(y*.15).toFixed(1)}px,0)`;hero.style.opacity=Math.max(0,1-y/(innerHeight*.8)).toFixed(3)}
+  prog.style.setProperty('--p',(y/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(4));
+  let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});
+  links.forEach((a,i)=>a.classList.toggle('active',i===cur));
+  ticking=false;
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+onScroll();
+
+/* pointer-follow light: hero dots + cards */
+const heroEl=document.querySelector('.hero');
+heroEl.addEventListener('pointermove',e=>{const r=heroEl.getBoundingClientRect();heroEl.style.setProperty('--mx',e.clientX-r.left+'px');heroEl.style.setProperty('--my',e.clientY-r.top+'px')});
+document.querySelectorAll('.spot').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));
+
+/* mobile menu */
+const root=document.documentElement,mb=document.getElementById('menuBtn'),mnav=document.getElementById('mnav');
+const mlinks=[...mnav.querySelectorAll('li a')];
+function setMenu(o){root.classList.toggle('menu-open',o);mb.setAttribute('aria-expanded',o);mb.setAttribute('aria-label',o?'Close menu':'Open menu');mnav.inert=!o;if(o){mlinks.forEach((a,i)=>a.classList.toggle('active',links[i].classList.contains('active')))}}
+mnav.inert=true;
+mb.addEventListener('click',()=>setMenu(!root.classList.contains('menu-open')));
+mnav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('menu-open')){setMenu(false);mb.focus()}});
+matchMedia('(min-width:641px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
+
+/* share dialog */
+const dlg=document.getElementById('share'),SITE='https://ivanperisa.com';
+let openShare=()=>dlg.showModal();
+document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();if(root.classList.contains('menu-open'))setMenu(false);openShare()}));
+dlg.querySelector('[data-close]').addEventListener('click',()=>dlg.close());
+const cp=document.getElementById('shCopy');
+cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(SITE);cp.textContent='Link copied';cp.classList.add('copied')}catch{cp.textContent='Copy failed, select the link above'}setTimeout(()=>{cp.textContent='Copy link';cp.classList.remove('copied')},2200)});
+const nat=document.getElementById('shNative');
+if(navigator.share){nat.hidden=false;nat.addEventListener('click',()=>navigator.share({title:'Ivan Periša — Software Engineer',url:SITE}).catch(()=>{}))}
+
+/* Zagreb clock */
+const clock=document.getElementById('clock');
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zagreb',hour:'2-digit',minute:'2-digit'});
+const tick=()=>{clock.textContent=fmt.format(new Date())};tick();setInterval(tick,15000);
+
+/* ---------- signal terrain (footer + share screen) ---------- */
+const INK='255,107,26',BG='#0A0908';
+function hash(x,y){let h=(x*374761393+y*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
+function noise(x,y){const xi=Math.floor(x),yi=Math.floor(y),u=(x-xi)*(x-xi)*(3-2*(x-xi)),v=(y-yi)*(y-yi)*(3-2*(y-yi));const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const fbm=(x,y)=>noise(x,y)*.6+noise(x*2.1+5,y*2.1)*.3+noise(x*4.3,y*4.3+9)*.1;
+function makeTerrain(cv,o){
+  const ctx=cv.getContext('2d');
+  let W,H,dpr,hor,stars=[],nodes=[],running=false,last=0,off=0;
+  const ROWS=o.rows||46,DMAX=10,DMIN=1.4;
+  const height=(wx,wz)=>{const ridge=Math.max(0,fbm(wx*.55+3,wz*.5)-.3)*2.4+fbm(wx*1.7,wz*1.7)*.12;const valley=.18+Math.min(1,wx*wx*.07);return ridge*valley};
+  function proj(wx,d){const s=1/d,base=hor+(H*1.04-hor)*((s-1/DMAX)/(1/DMIN-1/DMAX));return{x:W/2+wx/(d*1.25)*(W/2),base,s}}
+  function build(){
+    const r=cv.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);if(!W||!H)return;
+    dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;hor=Math.round(o.hor(W,H));
+    stars=[];for(let i=0;i<Math.round(W/16);i++)stars.push({x:Math.random()*W,y:Math.random()*hor*.92,p:Math.random()*6.28,s:Math.random()<.2?1.6:1});
+    nodes=[];for(let i=0;i<8;i++)nodes.push(spawn(DMIN+.3+i*(DMAX-DMIN-.5)/8));
+    draw(performance.now());
+  }
+  function spawn(d){return{wx:(Math.random()*2-1)*d*1.05,d,ph:Math.random()}}
+  function draw(t){
+    if(!W)return;const s=t/1000;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);
+    // horizon glow lines
+    for(let y=hor-H*.22;y<hor;y+=4){const a=Math.pow((y-(hor-H*.22))/(H*.22),2.2);ctx.fillStyle=`rgba(${INK},${(a*.22).toFixed(3)})`;ctx.fillRect(0,y,W,1)}
+    stars.forEach(st=>{ctx.fillStyle=`rgba(255,200,160,${(.2+.4*(.5+.5*Math.sin(s*1.2+st.p))).toFixed(3)})`;ctx.fillRect(st.x,st.y,st.s,st.s)});
+    const amp=o.amp(W,H),M=Math.max(80,Math.round(W/9));
+    for(let i=0;i<ROWS;i++){
+      const z=1-i/(ROWS-1),d=DMIN+z*(DMAX-DMIN),wz=d+off;
+      const {base,s:sc}=proj(0,d);
+      ctx.beginPath();
+      for(let j=0;j<=M;j++){const sx=j/M*W,wx=(sx-W/2)/(W/2)*d*1.25;const y=base-height(wx,wz)*amp*sc;j?ctx.lineTo(sx,y):ctx.moveTo(sx,y)}
+      const line=new Path2D();line.addPath?0:0;
+      ctx.save();ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=BG;ctx.fill();ctx.restore();
+      ctx.beginPath();
+      for(let j=0;j<=M;j++){const sx=j/M*W,wx=(sx-W/2)/(W/2)*d*1.25;const y=base-height(wx,wz)*amp*sc;j?ctx.lineTo(sx,y):ctx.moveTo(sx,y)}
+      const near=1-z;ctx.strokeStyle=`rgba(${INK},${(.12+.7*near*near+.08).toFixed(3)})`;ctx.lineWidth=.6+1.1*near;ctx.stroke();
+    }
+    // nodes + links + packets
+    const pts=nodes.map(n=>{const p=proj(n.wx,n.d);const y=p.base-height(n.wx,n.d+off)*amp*p.s;return{x:p.x,y:y-10*p.s*o.k(W,H),s:p.s,n}}).filter(p=>p.x>-40&&p.x<W+40).sort((a,b)=>a.x-b.x);
+    for(let i=0;i<pts.length-1;i++){
+      const A=pts[i],B=pts[i+1],cx=(A.x+B.x)/2,cy=Math.min(A.y,B.y)-Math.abs(B.x-A.x)*.25-20*o.k(W,H);
+      const al=Math.min(1,Math.min(A.s,B.s)*2.4);
+      ctx.strokeStyle=`rgba(${INK},${(.2+.45*al).toFixed(3)})`;ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(cx,cy,B.x,B.y);ctx.stroke();ctx.setLineDash([]);
+      const q=((s*.35+A.n.ph)%1),x=(1-q)*(1-q)*A.x+2*(1-q)*q*cx+q*q*B.x,y=(1-q)*(1-q)*A.y+2*(1-q)*q*cy+q*q*B.y;
+      ctx.shadowColor=`rgba(${INK},1)`;ctx.shadowBlur=10;ctx.fillStyle='#FFB27A';ctx.beginPath();ctx.arc(x,y,1.6+2.4*al,0,7);ctx.fill();ctx.shadowBlur=0;
+    }
+    pts.forEach(p=>{const r=Math.max(2.5,14*p.s*o.k(W,H));const pulse=.5+.5*Math.sin(s*2+p.n.ph*6);
+      ctx.strokeStyle=`rgba(${INK},${(.25*pulse).toFixed(3)})`;ctx.lineWidth=1;ctx.strokeRect(p.x-r*2,p.y-r*2,r*4,r*4);
+      ctx.shadowColor=`rgba(${INK},1)`;ctx.shadowBlur=12;ctx.fillStyle=`rgb(${INK})`;ctx.fillRect(p.x-r/2,p.y-r/2,r,r);ctx.shadowBlur=0;
+      ctx.fillStyle=`rgba(${INK},.35)`;ctx.fillRect(p.x-.5,p.y+r/2,1,Math.max(4,30*p.s*o.k(W,H)))});
+  }
+  function loop(t){
+    if(!running){last=0;return}
+    const dt=last?Math.min(.05,(t-last)/1000):0;last=t;off+=dt*.45;
+    nodes.forEach((n,i)=>{n.d-=dt*.45;if(n.d<DMIN+.05)nodes[i]=spawn(DMAX-.3)});
+    draw(t);requestAnimationFrame(loop);
+  }
+  let rw=0,rh=0;
+  new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(Math.abs(r.width-rw)>2||Math.abs(r.height-rh)>40){rw=r.width;rh=r.height;build()}}).observe(cv);
+  return{build,start(){if(reduce||running)return;running=true;requestAnimationFrame(loop)},stop(){running=false}};
+}
+const footerScene=makeTerrain(document.getElementById('scene'),{hor:(W,H)=>H*.26,amp:(W,H)=>H*.85,k:(W,H)=>Math.min(1.2,Math.max(.6,W/1200))});
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?footerScene.start():footerScene.stop()),{rootMargin:'100px'}).observe(document.getElementById('scene'));
+const shareScene=makeTerrain(document.getElementById('shareScene'),{hor:(W,H)=>H*.6,amp:(W,H)=>H*.5,k:(W,H)=>Math.min(1.2,Math.max(.6,W/1200)),rows:40});
+dlg.addEventListener('close',()=>shareScene.stop());
+openShare=()=>{dlg.showModal();requestAnimationFrame(()=>{shareScene.build();shareScene.start()})};
+
+/* ---------- hero system diagram ---------- */
+(()=>{
+  const svg=document.getElementById('sys');if(!svg)return;
+  const P=id=>{const el=document.getElementById(id);return{el,len:el.getTotalLength()}};
+  const L={l0:P('l0'),l1:P('l1'),l2:P('l2'),net:P('lnet'),api:P('lapi'),db:P('ldb')};
+  const g=document.getElementById('pk'),q=document.getElementById('qtext'),obu=document.getElementById('obu');
+  const ns=document.getElementById('netState'),cap=document.getElementById('sysCap'),dot=document.getElementById('sysDot');
+  const packets=[];let queue=0,state='online',stateT=0,spawnT=0,flushT=0,run=false,last=0;
+  const CAP={online:'Online: taps flow straight to the backend',offline:'Network down: taps queue on the vehicle',sync:'Back online: the queue syncs automatically'};
+  function setState(st){state=st;stateT=0;L.net.el.classList.toggle('down',st==='offline');obu.classList.toggle('busy',st!=='online');
+    ns.textContent=st==='offline'?'connection lost':st==='sync'?'syncing':'online';cap.textContent=CAP[st];dot.classList.toggle('off',st==='offline')}
+  function mk(route){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','3.5');g.appendChild(c);packets.push({c,route,seg:0,d:0})}
+  function place(p){const s=L[p.route[p.seg]];const pt=s.el.getPointAtLength(Math.min(p.d,s.len));p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y)}
+  function step(dt){
+    stateT+=dt;spawnT+=dt;
+    if(state==='online'&&stateT>7)setState('offline');
+    else if(state==='offline'&&stateT>4.5)setState('sync');
+    else if(state==='sync'&&queue===0&&stateT>1)setState('online');
+    if(spawnT>.62){spawnT=0;mk(['l'+Math.floor(Math.random()*3),'net','api','db'])}
+    if(state==='sync'&&queue>0){flushT+=dt;if(flushT>.14){flushT=0;queue--;q.textContent='offline queue · '+queue;const p={route:['net','api','db']};mk(p.route)}}
+    for(let i=packets.length-1;i>=0;i--){const p=packets[i];const s=L[p.route[p.seg]];
+      p.d+=dt*(state==='sync'&&p.route[p.seg]==='net'?320:190);
+      if(p.d>=s.len){
+        const next=p.route[p.seg+1];
+        if(next==='net'&&state==='offline'){queue++;q.textContent='offline queue · '+queue;p.c.remove();packets.splice(i,1);continue}
+        if(!next){p.c.remove();packets.splice(i,1);continue}
+        p.seg++;p.d=0;
+      }
+      place(p);
+    }
+  }
+  function loop(t){if(!run){last=0;return}const dt=last?Math.min(.05,(t-last)/1000):0;last=t;step(dt);requestAnimationFrame(loop)}
+  if(reduce){mk(['l1','net','api','db']);packets[0].d=40;place(packets[0]);return}
+  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!run){run=true;requestAnimationFrame(loop)}else if(!e.isIntersecting)run=false})).observe(svg);
+})();
+})();
+</script>
+<script data-goatcounter="https://ivanperisa.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
