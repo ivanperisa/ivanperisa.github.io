@@ -216,10 +216,10 @@ footer{position:relative;border-top:1px solid var(--line)}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%);mask-image:linear-gradient(to bottom,transparent,#000 18%)}
 
 
-.scene-toggle{position:absolute;right:var(--gut);bottom:16px;display:flex;gap:2px;padding:3px;border:1px solid var(--line-2);background:rgba(10,9,8,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.scene-toggle button{height:32px;padding:0 14px;border:0;background:none;color:var(--muted);font:400 12px 'Geist Mono',monospace;cursor:pointer;transition:color .3s,background .3s}
-.scene-toggle button:hover{color:var(--text)}
-.scene-toggle button[aria-pressed="true"]{background:var(--ink);color:#0A0908}
+.scene-cycle{padding:0;border:0;background:none;font:inherit;color:var(--faint);cursor:pointer;transition:color .3s}
+.scene-cycle:hover{color:var(--ink)}
+.scene-cycle span{color:var(--muted);border-bottom:1px dotted currentColor}
+.scene canvas{transition:opacity .35s var(--ease)}
 /* hero grid + system diagram */
 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center;padding-top:clamp(120px,13vh,168px);padding-bottom:clamp(48px,7vw,80px)}
 .hero-copy{display:flex;flex-direction:column;gap:clamp(22px,3vw,32px)}
@@ -520,15 +520,11 @@ footer{position:relative;border-top:1px solid var(--line)}
     <div class="f-bar">
       <span>© 2026 Ivan Periša</span>
       <span>Zagreb <span id="clock">--:--</span></span>
-      <span style="display:flex;gap:24px"><a href="#" data-share data-goatcounter-click="share-open-link">Share this site</a><a href="#top">Back to top ↑</a></span>
+      <span style="display:flex;flex-wrap:wrap;gap:12px 24px"><button type="button" class="scene-cycle" id="sceneCycle" data-goatcounter-click="scene-switch" aria-label="Switch footer scene, current: Zagreb">Scene: <span id="sceneName">Zagreb</span></button><a href="#" data-share data-goatcounter-click="share-open-link">Share this site</a><a href="#top">Back to top ↑</a></span>
     </div>
   </div>
   <figure class="scene" style="margin:0">
     <canvas id="scene" role="img" aria-label="Animated line drawing of a landscape where glowing network nodes pass packets of data between each other."></canvas>
-    <div class="scene-toggle" role="group" aria-label="Footer scene">
-      <button type="button" data-scene="terrain" aria-pressed="true" data-goatcounter-click="scene-terrain">Terrain</button>
-      <button type="button" data-scene="city" aria-pressed="false" data-goatcounter-click="scene-zagreb">Zagreb</button>
-    </div>
   </figure>
 </footer>
 
@@ -790,7 +786,7 @@ function makeScene(cv,o){
 
 
 /* scene switch: terrain or Zagreb, remembered per visitor */
-let sceneName='terrain';try{if(localStorage.getItem('scene')==='city')sceneName='city'}catch{}
+let sceneName='city';try{if(localStorage.getItem('scene')==='terrain')sceneName='terrain'}catch{}
 const isOn=n=>()=>sceneName===n;
 const kT=(W,H)=>Math.min(1.2,Math.max(.6,W/1200));
 const fc=document.getElementById('scene'),sc=document.getElementById('shareScene');
@@ -800,15 +796,22 @@ const S={terrain:makeTerrain(sc,{active:isOn('terrain'),hor:(W,H)=>H*.6,amp:(W,H
   city:makeScene(sc,{active:isOn('city'),k:(W,H)=>Math.max(.55,Math.min(1.25,Math.min(W/760,H/900))),hor:(W,H)=>H-Math.max(170,H*.22),sun:(W,H,hor)=>({x:W*.5,y:hor-H*.07,r:Math.min(W*.3,H*.2)}),hillB:.05,hillA:.13,hillA2:.035,tower:.15,spire:.07,cx:.24,tram0:.08})};
 const LABEL={terrain:'Animated line drawing of a landscape where glowing network nodes pass packets of data between each other.',city:'Engraved illustration of Zagreb at dusk: cathedral spires and rooftops against a setting sun, a tram on the street and the cable car on Sljeme.'};
 let footVis=false;
-const toggles=[...document.querySelectorAll('[data-scene]')];
+const cyc=document.getElementById('sceneCycle'),cycName=document.getElementById('sceneName');
+const NAME={terrain:'Terrain',city:'Zagreb'};
 function applyScene(){
   ['terrain','city'].forEach(n=>{if(n!==sceneName){F[n].stop();S[n].stop()}});
   F[sceneName].build();if(footVis)F[sceneName].start();
   if(dlg.open){S[sceneName].build();S[sceneName].start()}
   fc.setAttribute('aria-label',LABEL[sceneName]);
-  toggles.forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===sceneName));
+  cycName.textContent=NAME[sceneName];cyc.setAttribute('aria-label','Switch footer scene, current: '+NAME[sceneName]);
 }
-toggles.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.scene===sceneName)return;sceneName=b.dataset.scene;try{localStorage.setItem('scene',sceneName)}catch{}applyScene()}));
+cyc.addEventListener('click',()=>{
+  const next=sceneName==='terrain'?'city':'terrain';
+  try{localStorage.setItem('scene',next)}catch{}
+  if(reduce){sceneName=next;applyScene();return}
+  fc.style.opacity='0';
+  setTimeout(()=>{sceneName=next;applyScene();requestAnimationFrame(()=>{fc.style.opacity='1'})},360);
+});
 new IntersectionObserver(es=>es.forEach(e=>{footVis=e.isIntersecting;footVis?F[sceneName].start():F[sceneName].stop()}),{rootMargin:'100px'}).observe(fc);
 dlg.addEventListener('close',()=>{S.terrain.stop();S.city.stop()});
 openShare=()=>{dlg.showModal();requestAnimationFrame(()=>{S[sceneName].build();S[sceneName].start()})};
