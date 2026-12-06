@@ -222,9 +222,9 @@ footer{position:relative;border-top:1px solid var(--line)}
 .hero-copy h1{font-size:clamp(42px,5.4vw,80px);max-width:none}
 .sys-wrap{margin:0;display:flex;flex-direction:column;gap:12px}
 .sys{width:100%;height:auto;display:block;overflow:visible}
-.sys .links path{fill:none;stroke:rgba(255,107,26,.38);stroke-width:1.2;transition:stroke .4s,stroke-dasharray .4s,opacity .4s}
-.sys .links path.down{stroke:rgba(237,232,226,.25);stroke-dasharray:3 6}
-.sys rect{fill:#11100E;stroke:rgba(255,255,255,.16);stroke-width:1;transition:stroke .4s}
+.sys .wires path{fill:none;stroke:rgba(255,107,26,.55);stroke-width:1.4;vector-effect:non-scaling-stroke;transition:stroke .4s,stroke-dasharray .4s,opacity .4s}
+.sys .wires path.down{stroke:rgba(237,232,226,.35);stroke-dasharray:3 5}
+.sys rect{fill:#11100E;stroke:rgba(255,255,255,.2);stroke-width:1;vector-effect:non-scaling-stroke;transition:stroke .4s}
 .sys #obu.busy rect{stroke:var(--ink)}
 .sys text{font:400 14px 'Geist',sans-serif;fill:var(--text)}
 .sys text.sub{font:400 11px 'Geist Mono',monospace;fill:var(--faint)}
@@ -340,7 +340,7 @@ footer{position:relative;border-top:1px solid var(--line)}
     </div>
     <figure class="sys-wrap rise" style="--d:.5s">
       <svg class="sys" id="sys" viewBox="0 0 480 486" role="img" aria-label="Animated system diagram: validators send taps to an on-board unit, which syncs over gRPC to backend services and the database. When the network drops, taps queue on the vehicle and sync once it returns.">
-        <g class="links">
+        <g class="wires">
           <path id="l0" d="M90 68C90 102 240 98 240 130"/>
           <path id="l1" d="M240 68V130"/>
           <path id="l2" d="M390 68C390 102 240 98 240 130"/>
