@@ -216,6 +216,10 @@ footer{position:relative;border-top:1px solid var(--line)}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%);mask-image:linear-gradient(to bottom,transparent,#000 18%)}
 
 
+.scene-toggle{position:absolute;right:var(--gut);bottom:16px;display:flex;gap:2px;padding:3px;border:1px solid var(--line-2);background:rgba(10,9,8,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.scene-toggle button{height:32px;padding:0 14px;border:0;background:none;color:var(--muted);font:400 12px 'Geist Mono',monospace;cursor:pointer;transition:color .3s,background .3s}
+.scene-toggle button:hover{color:var(--text)}
+.scene-toggle button[aria-pressed="true"]{background:var(--ink);color:#0A0908}
 /* hero grid + system diagram */
 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center;padding-top:clamp(120px,13vh,168px);padding-bottom:clamp(48px,7vw,80px)}
 .hero-copy{display:flex;flex-direction:column;gap:clamp(22px,3vw,32px)}
@@ -521,6 +525,10 @@ footer{position:relative;border-top:1px solid var(--line)}
   </div>
   <figure class="scene" style="margin:0">
     <canvas id="scene" role="img" aria-label="Animated line drawing of a landscape where glowing network nodes pass packets of data between each other."></canvas>
+    <div class="scene-toggle" role="group" aria-label="Footer scene">
+      <button type="button" data-scene="terrain" aria-pressed="true" data-goatcounter-click="scene-terrain">Terrain</button>
+      <button type="button" data-scene="city" aria-pressed="false" data-goatcounter-click="scene-zagreb">Zagreb</button>
+    </div>
   </figure>
 </footer>
 
@@ -611,6 +619,7 @@ function makeTerrain(cv,o){
   const height=(wx,wz)=>{const ridge=Math.max(0,fbm(wx*.55+3,wz*.5)-.3)*2.4+fbm(wx*1.7,wz*1.7)*.12;const valley=.18+Math.min(1,wx*wx*.07);return ridge*valley};
   function proj(wx,d){const s=1/d,base=hor+(H*1.04-hor)*((s-1/DMAX)/(1/DMIN-1/DMAX));return{x:W/2+wx/(d*1.25)*(W/2),base,s}}
   function build(){
+    if(o.active&&!o.active())return;
     const r=cv.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);if(!W||!H)return;
     dpr=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);hor=Math.round(o.hor(W,H));
     stars=[];for(let i=0;i<Math.round(W/16);i++)stars.push({x:Math.random()*W,y:Math.random()*hor*.92,p:Math.random()*6.28,s:Math.random()<.2?1.6:1});
@@ -654,14 +663,156 @@ function makeTerrain(cv,o){
     draw(t);requestAnimationFrame(loop);
   }
   let rw=0,rh=0;
-  new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(Math.abs(r.width-rw)>2||Math.abs(r.height-rh)>40){rw=r.width;rh=r.height;build()}}).observe(cv);
+  new ResizeObserver(()=>{if(o.active&&!o.active())return;const r=cv.getBoundingClientRect();if(Math.abs(r.width-rw)>2||Math.abs(r.height-rh)>40){rw=r.width;rh=r.height;build()}}).observe(cv);
   return{build,start(){if(reduce||running)return;running=true;requestAnimationFrame(loop)},stop(){running=false}};
 }
-const footerScene=makeTerrain(document.getElementById('scene'),{hor:(W,H)=>H*.26,amp:(W,H)=>H*.85,k:(W,H)=>Math.min(1.2,Math.max(.6,W/1200))});
-new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?footerScene.start():footerScene.stop()),{rootMargin:'100px'}).observe(document.getElementById('scene'));
-const shareScene=makeTerrain(document.getElementById('shareScene'),{hor:(W,H)=>H*.6,amp:(W,H)=>H*.5,k:(W,H)=>Math.min(1.2,Math.max(.6,W/1200)),rows:40});
-dlg.addEventListener('close',()=>shareScene.stop());
-openShare=()=>{dlg.showModal();requestAnimationFrame(()=>{shareScene.build();shareScene.start()})};
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+function makeScene(cv,o){
+  const ctx=cv.getContext('2d');
+  let W,H,dpr,k,hor,railY,wireY,bgLayer,stars,wins,cable,sun,running=false,last=0,tramX=null,gondP=0;
+  function build(){
+    if(o.active&&!o.active())return;
+    const r=cv.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);if(!W||!H)return;
+    dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;
+    const R=rng(11);k=o.k(W,H);
+    hor=Math.round(o.hor(W,H));railY=hor+Math.round(28*k);wireY=railY-Math.round(52*k);
+    sun=o.sun(W,H,hor);
+    const m=document.createElement('canvas');m.width=W;m.height=H;const mc=m.getContext('2d');
+    const hill=x=>{const u=x/W;return hor-H*o.hillB-H*o.hillA*Math.exp(-Math.pow((u-.84)/.2,2))-H*o.hillA2*Math.exp(-Math.pow((u-.25)/.3,2))-Math.sin(u*31)*H*.006-Math.sin(u*13+2)*H*.01};
+    mc.fillStyle='rgb(1,0,0)';mc.beginPath();mc.moveTo(0,H);for(let x=0;x<=W;x+=4)mc.lineTo(x,hill(x));mc.lineTo(W,H);mc.fill();
+    const city=new Path2D();const blds=[];wins=[];
+    let x=-10;
+    while(x<W+10){const w=(22+R()*58)*k,h=(14+R()*52)*k*(1-.35*Math.abs(x/W-.4));blds.push({x,w,h,roof:R()});x+=w+(R()<.2?4*k:0)}
+    const cx=W*o.cx;
+    blds.forEach(b=>{
+      if(Math.abs(b.x+b.w/2-cx)<60*k)return;
+      const top=hor-b.h;city.rect(b.x,top,b.w,b.h+2);
+      if(b.roof<.45){city.moveTo(b.x-1,top);city.lineTo(b.x+b.w/2,top-b.w*.35);city.lineTo(b.x+b.w+1,top);city.closePath()}
+      else if(b.roof<.55){city.rect(b.x+b.w*.7,top-10*k,4*k,10*k)}
+      for(let wy=top+6*k;wy<hor-6*k;wy+=9*k)for(let wx=b.x+5*k;wx<b.x+b.w-5*k;wx+=8*k)if(R()<.12)wins.push({x:wx,y:wy,f:R()<.15,p:R()*6.28});
+    });
+    const bw=70*k,bh=62*k,bt=hor-bh;city.rect(cx-bw/2,bt,bw,bh+2);
+    city.moveTo(cx-bw/2,bt);city.lineTo(cx,bt-22*k);city.lineTo(cx+bw/2,bt);city.closePath();
+    const TH=H*o.tower,SP=H*o.spire;
+    [-1,1].forEach(s=>{const tx=cx+s*19*k,tw=15*k,th=hor-Math.max(TH,bh+30*k);city.rect(tx-tw/2,th,tw,hor-th);city.moveTo(tx-tw/2-1,th);city.lineTo(tx,th-SP);city.lineTo(tx+tw/2+1,th);city.closePath();city.rect(tx-.6,th-SP-7*k,1.2,7*k)});
+    wins.push({x:cx-4*k,y:bt+18*k,f:false,p:0,big:true});
+    city.rect(0,hor,W,H-hor);
+    mc.fillStyle='rgb(2,0,0)';mc.fill(city);
+    const md=mc.getImageData(0,0,W,H).data;
+    const at=(x,y)=>md[(Math.min(H-1,y|0)*W+Math.min(W-1,x|0))*4];
+    bgLayer=document.createElement('canvas');bgLayer.width=W*dpr;bgLayer.height=H*dpr;
+    const g=bgLayer.getContext('2d');g.scale(dpr,dpr);g.fillStyle=BG;g.fillRect(0,0,W,H);
+    g.fillStyle=`rgb(${INK})`;
+    const gap=Math.max(3,Math.round(4*k));
+    for(let y=1;y<H;y+=gap){
+      for(let x=0;x<W;x+=2){
+        const zone=at(x,y);let d;
+        if(zone===0){
+          const t=y/hor;
+          d=.04+.62*Math.pow(t,2.4);
+          const c=fbm(x/240,y/30);d+=ss(.52,.78,c)*.55*Math.sin(Math.PI*Math.min(1,t*1.1));
+          const dx=(x-sun.x)/sun.r,dy=(y-sun.y)/sun.r,dd=dx*dx+dy*dy;
+          if(dd<1)d=Math.max(d,.95-.25*Math.max(0,dy));else d+=.35*Math.exp(-(dd-1)*1.4);
+        }else if(zone===1){d=.07+fbm(x/50,y/14)*.1}
+        else{
+          if(y<railY+4)continue;
+          const sx=Math.abs(x-sun.x)/(sun.r*.7),fall=1-(y-railY)/(H-railY);
+          d=.03+(sx<1?.5*(1-sx)*fall*ss(.35,.75,noise(x/9,y/3)):0);
+        }
+        const th=Math.min(gap-.6,d*gap*.95);if(th<.35)continue;
+        g.globalAlpha=Math.min(1,.3+d*.8);g.fillRect(x,y-th/2,2.1,th);
+      }
+    }
+    g.globalAlpha=1;
+    g.strokeStyle=`rgba(${INK},.35)`;g.lineWidth=1;g.beginPath();for(let x=0;x<=W;x+=4){const y=hill(x);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+    g.save();g.clip(new Path2D(`M0 0H${W}V${hor-1}H0Z`));g.strokeStyle=`rgba(${INK},.5)`;g.lineWidth=.8;g.stroke(city);g.restore();
+    g.fillStyle=`rgba(${INK},.5)`;g.fillRect(0,railY,W,1);g.fillRect(0,railY+3*k,W,1);
+    g.fillStyle=`rgba(${INK},.18)`;g.fillRect(0,hor,W,1);
+    g.fillStyle=`rgba(${INK},.3)`;g.fillRect(0,wireY,W,.8);
+    for(let px=40;px<W;px+=190*k){g.fillStyle=`rgba(${INK},.28)`;g.fillRect(px,wireY-6*k,1.4,railY-wireY+6*k+8*k)}
+    const c0={x:W*.6,y:hill(W*.6)+4},c1={x:W*.86,y:hill(W*.86)-4};cable={c0,c1};
+    g.strokeStyle=`rgba(${INK},.5)`;g.lineWidth=.8;g.beginPath();g.moveTo(c0.x,c0.y);g.quadraticCurveTo((c0.x+c1.x)/2,(c0.y+c1.y)/2+12*k,c1.x,c1.y);g.stroke();
+    [c0,c1].forEach(p=>{g.fillStyle=`rgba(${INK},.6)`;g.fillRect(p.x-3,p.y-2,6,6)});
+    wins.forEach(w=>{if(!w.f){g.fillStyle=`rgba(255,150,80,${w.big?.9:.75})`;g.fillRect(w.x,w.y,w.big?8*k:2.4*k,w.big?14*k:3.4*k)}});
+    stars=[];for(let i=0;i<Math.round(W/22);i++){const sx=R()*W,sy=R()*hor*.4;if(at(sx,sy)===0)stars.push({x:sx,y:sy,p:R()*6.28,s:R()<.2?1.6:1})}
+    if(tramX===null)tramX=W*o.tram0;
+    draw(performance.now());
+  }
+  const tramLen=()=>Math.min(300*k*1.1,W*.42);
+  function tram(x){
+    const L=tramLen(),h=30*k,y=railY-h-3*k;
+    ctx.save();ctx.translate(x,0);
+    ctx.strokeStyle=`rgba(${INK},.8)`;ctx.lineWidth=1;ctx.beginPath();
+    const px=L*.5;ctx.moveTo(px-12*k,y);ctx.lineTo(px,y-(y-wireY)/2);ctx.lineTo(px-10*k,wireY+1);ctx.moveTo(px-18*k,wireY+1);ctx.lineTo(px-2*k,wireY+1);ctx.stroke();
+    const nose=14*k;const p=new Path2D();
+    p.moveTo(0,y+6*k);p.quadraticCurveTo(0,y,8*k,y);p.lineTo(L-nose,y);p.quadraticCurveTo(L,y+2*k,L,y+h*.55);p.lineTo(L-2*k,y+h);p.lineTo(2*k,y+h);p.closePath();
+    ctx.fillStyle=BG;ctx.fill(p);ctx.strokeStyle=`rgba(${INK},.95)`;ctx.lineWidth=1.2;ctx.stroke(p);
+    ctx.fillStyle='rgba(255,160,90,.92)';
+    const wy=y+6*k,wh=h*.38;
+    for(let i=0,n=Math.floor((L-nose-14*k)/(22*k));i<n;i++){const wx=8*k+i*22*k;if(i%4===2){ctx.globalAlpha=.35;ctx.fillRect(wx+2*k,wy,12*k,h-9*k);ctx.globalAlpha=1;continue}ctx.fillRect(wx+2*k,wy,16*k,wh)}
+    ctx.beginPath();ctx.moveTo(L-nose,wy);ctx.quadraticCurveTo(L-3*k,wy+1,L-3*k,wy+wh);ctx.lineTo(L-nose,wy+wh);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#FFE2C8';ctx.fillRect(L-5*k,y+h-7*k,3*k,2.5*k);
+    
+    ctx.fillStyle=`rgba(${INK},.55)`;ctx.fillRect(2*k,y+h*.72,L-6*k,1);
+    ctx.fillStyle=`rgba(${INK},.85)`;[.12,.5,.86].forEach(f=>{ctx.fillRect(L*f-10*k,y+h,20*k,2.5*k)});
+    const gr=ctx.createLinearGradient(L,0,L+90*k,0);gr.addColorStop(0,`rgba(${INK},.35)`);gr.addColorStop(1,`rgba(${INK},0)`);ctx.fillStyle=gr;ctx.fillRect(L,railY-1,90*k,5*k);
+    ctx.restore();
+  }
+  function gondola(t){
+    const {c0,c1}=cable;
+    const mx=(c0.x+c1.x)/2,my=(c0.y+c1.y)/2+12*k;
+    const x=(1-t)*(1-t)*c0.x+2*(1-t)*t*mx+t*t*c1.x,y=(1-t)*(1-t)*c0.y+2*(1-t)*t*my+t*t*c1.y;
+    ctx.strokeStyle=`rgba(${INK},.8)`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+7*k);ctx.stroke();
+    ctx.fillStyle=BG;ctx.strokeStyle=`rgba(${INK},.95)`;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-6*k,y+7*k,12*k,11*k,2*k):ctx.rect(x-6*k,y+7*k,12*k,11*k);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,160,90,.92)';ctx.fillRect(x-4*k,y+9.5*k,8*k,4*k);
+  }
+  function draw(t){
+    if(!bgLayer)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.drawImage(bgLayer,0,0,W,H);
+    const s=t/1000;
+    stars.forEach(st=>{ctx.fillStyle=`rgba(255,200,160,${.25+.45*(.5+.5*Math.sin(s*1.3+st.p))})`;ctx.fillRect(st.x,st.y,st.s,st.s)});
+    wins.forEach(w=>{if(w.f&&Math.sin(s*.6+w.p)>-.2){ctx.fillStyle='rgba(255,150,80,.75)';ctx.fillRect(w.x,w.y,2.4*k,3.4*k)}});
+    gondola(gondP);tram(tramX);
+  }
+  function loop(t){
+    if(!running){last=0;return}
+    const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+    tramX+=dt*Math.max(46,W*.045);if(tramX>W+40)tramX=-tramLen()-40;
+    gondP=.5-.5*Math.cos(t/1000*2*Math.PI/48);
+    draw(t);requestAnimationFrame(loop);
+  }
+  let rw=0,rh=0;
+  new ResizeObserver(()=>{if(o.active&&!o.active())return;const r=cv.getBoundingClientRect();if(Math.abs(r.width-rw)>2||Math.abs(r.height-rh)>40){rw=r.width;rh=r.height;build()}}).observe(cv);
+  return{build,start(){if(reduce||running)return;running=true;requestAnimationFrame(loop)},stop(){running=false}};
+}
+
+
+/* scene switch: terrain or Zagreb, remembered per visitor */
+let sceneName='terrain';try{if(localStorage.getItem('scene')==='city')sceneName='city'}catch{}
+const isOn=n=>()=>sceneName===n;
+const kT=(W,H)=>Math.min(1.2,Math.max(.6,W/1200));
+const fc=document.getElementById('scene'),sc=document.getElementById('shareScene');
+const F={terrain:makeTerrain(fc,{active:isOn('terrain'),hor:(W,H)=>H*.26,amp:(W,H)=>H*.85,k:kT}),
+  city:makeScene(fc,{active:isOn('city'),k:(W,H)=>H/440,hor:(W,H)=>H*.72,sun:(W,H,hor)=>({x:W*.55,y:hor-H*.3,r:H*.14}),hillB:.16,hillA:.26,hillA2:.07,tower:.42,spire:.2,cx:.36,tram0:.12})};
+const S={terrain:makeTerrain(sc,{active:isOn('terrain'),hor:(W,H)=>H*.6,amp:(W,H)=>H*.5,k:kT,rows:40}),
+  city:makeScene(sc,{active:isOn('city'),k:(W,H)=>Math.max(.55,Math.min(1.25,Math.min(W/760,H/900))),hor:(W,H)=>H-Math.max(170,H*.22),sun:(W,H,hor)=>({x:W*.5,y:hor-H*.07,r:Math.min(W*.3,H*.2)}),hillB:.05,hillA:.13,hillA2:.035,tower:.15,spire:.07,cx:.24,tram0:.08})};
+const LABEL={terrain:'Animated line drawing of a landscape where glowing network nodes pass packets of data between each other.',city:'Engraved illustration of Zagreb at dusk: cathedral spires and rooftops against a setting sun, a tram on the street and the cable car on Sljeme.'};
+let footVis=false;
+const toggles=[...document.querySelectorAll('[data-scene]')];
+function applyScene(){
+  ['terrain','city'].forEach(n=>{if(n!==sceneName){F[n].stop();S[n].stop()}});
+  F[sceneName].build();if(footVis)F[sceneName].start();
+  if(dlg.open){S[sceneName].build();S[sceneName].start()}
+  fc.setAttribute('aria-label',LABEL[sceneName]);
+  toggles.forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===sceneName));
+}
+toggles.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.scene===sceneName)return;sceneName=b.dataset.scene;try{localStorage.setItem('scene',sceneName)}catch{}applyScene()}));
+new IntersectionObserver(es=>es.forEach(e=>{footVis=e.isIntersecting;footVis?F[sceneName].start():F[sceneName].stop()}),{rootMargin:'100px'}).observe(fc);
+dlg.addEventListener('close',()=>{S.terrain.stop();S.city.stop()});
+openShare=()=>{dlg.showModal();requestAnimationFrame(()=>{S[sceneName].build();S[sceneName].start()})};
+applyScene();
 
 /* ---------- hero system diagram ---------- */
 (()=>{
